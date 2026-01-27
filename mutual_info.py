@@ -50,7 +50,6 @@ class MutualInfo:
         self.histoB.fill(0)
 
         n = 0.0
-
         i = 0
         for y in range(self.nbins):
             b = 0
@@ -61,8 +60,7 @@ class MutualInfo:
                 b += ab
             self.histoB[y] = b
             n += b
-
-        ILOG2 = 1.0 / math.log(2.0)
+        ILOG2 = 1.0 / np.log(2.0)
 
         if n == 0:
             n = 1.0
@@ -81,50 +79,61 @@ class MutualInfo:
 
                 a = float(self.histoA[x])
                 term = (n * ab) / (a * b)
-                m += ab * math.log(term) * ILOG2
+                m += ab * np.log(term) * ILOG2
 
         m /= n
-
         return m
 
     def histogram(
-        self,
-        width: int,
-        height: int,
-        target: np.ndarray,
-        render: np.ndarray,
-        startx: int = 0,
-        endx: int = 0,
-        starty: int = 0,
-        endy: int = 0,
+            self,
+            width: int,
+            height: int,
+            target: np.ndarray,
+            render: np.ndarray,
+            startx: int = 0,
+            endx: int = 0,
+            starty: int = 0,
+            endy: int = 0,
     ) -> None:
-
         if endx == 0:
             endx = width
         if endy == 0:
             endy = height
 
+        use_full_image = (startx == 0 and endx == width and
+                          starty == 0 and endy == height)
+
+        if use_full_image:
+            target_roi = target
+            render_roi = render
+        else:
+            rows = np.arange(starty, endy)
+            cols = np.arange(startx, endx)
+
+            row_indices = np.repeat(rows, endx - startx) * width
+            col_indices = np.tile(cols, endy - starty)
+            indices = row_indices + col_indices
+
+            target_roi = target[indices]
+            render_roi = render[indices]
+
         self.histo2D.fill(0)
 
-        pixel_count = 0
-        for y in range(starty, endy):
-            offset = width * y + startx
-            for x in range(startx, endx):
-                a = target[offset] >> self.k
-                b = render[offset] >> self.k
+        a_bins = (target_roi.astype(np.int64) >> self.k).astype(np.uint32)
+        b_bins = (render_roi.astype(np.int64) >> self.k).astype(np.uint32)
 
-                if a >= self.nbins or b >= self.nbins:
-                    a = min(a, self.nbins - 1)
-                    b = min(b, self.nbins - 1)
+        if np.any(a_bins >= self.nbins) or np.any(b_bins >= self.nbins):
+            a_bins = np.clip(a_bins, 0, self.nbins - 1)
+            b_bins = np.clip(b_bins, 0, self.nbins - 1)
 
-                idx = a + (b << self.s)
+        indices = a_bins + (b_bins * self.nbins)
 
-                self.histo2D[idx] += 2
+        weights = np.full_like(indices, 2, dtype=np.uint32)
+        hist = np.bincount(indices, weights=weights, minlength=self.nbins * self.nbins)
 
-                offset += 1
-                pixel_count += 1
+        self.histo2D = hist.astype(np.uint32)
 
         if self.bweight != 0 and self.bweight != 1:
-            self.histo2D[: self.nbins] //= self.bweight
+            self.histo2D[:self.nbins] = self.histo2D[:self.nbins] // self.bweight
         elif self.bweight == 0:
-            self.histo2D[: self.nbins] = 0
+            self.histo2D[:self.nbins] = 0
