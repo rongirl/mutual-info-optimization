@@ -31,15 +31,10 @@ RUN apt-get update \
 
 WORKDIR /app
 
-RUN python3 -m  pip install --no-cache-dir \
-    nlopt==2.10.0 \
-    numpy==2.2.6 \
-    open3d==0.19.0 \
-    opencv-python==4.13.0.92 \ 
-    numba==0.63.1
+COPY requirements.txt .
 
 RUN python3 -m pip install --no-cache-dir --upgrade pip && \
-    python3 -m pip install --no-cache-dir --upgrade open3d==0.19.0
+    python3 -m pip install --no-cache-dir -r requirements.txt
 
 COPY . .
 
