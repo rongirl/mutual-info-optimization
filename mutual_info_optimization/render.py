@@ -2,13 +2,13 @@ import cv2
 import numpy as np
 import open3d as o3d
 
-from utils import rotvec_to_SE3
+from mutual_info_optimization.intrinsics import Intrinsics
+from mutual_info_optimization.utils import rotvec_to_SE3
 
 
 class Render:
-    def __init__(self, mesh, camera_trajectory, intrinsics):
+    def __init__(self, mesh: o3d.geometry.TriangleMesh, intrinsics: Intrinsics):
         self.mesh = mesh
-        self.camera_trajectory = camera_trajectory
         self.intrinsics = intrinsics
         self.vis = o3d.visualization.Visualizer()
         self.vis.create_window(
@@ -20,7 +20,7 @@ class Render:
         )
         self.vis.add_geometry(self.mesh)
 
-    def render(self, initial_pose, save_dir=None):
+    def render(self, initial_pose: np.ndarray, save_dir=None) -> np.ndarray:
         extrinsic = rotvec_to_SE3(initial_pose)
         intrinsic = o3d.camera.PinholeCameraIntrinsic(
             width=self.intrinsics.width,

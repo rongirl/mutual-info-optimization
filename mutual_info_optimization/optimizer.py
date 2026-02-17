@@ -1,7 +1,10 @@
-import nlopt
+from typing import Tuple
 
-from mutual_info import MutualInfo
-from render import Render
+import nlopt
+import numpy as np
+
+from mutual_info_optimization.mutual_info import MutualInfo
+from mutual_info_optimization.render import Render
 
 
 class Optimizer:
@@ -11,7 +14,7 @@ class Optimizer:
         mutual_info: MutualInfo,
         max_iterations=300,
         bound=1.0,
-        rb=0.05,
+        initial_step=0.05,
         tol=1e-6,
     ):
         self.n_params = 6
@@ -19,10 +22,12 @@ class Optimizer:
         self.mutual_info = mutual_info
         self.max_iterations = max_iterations
         self.bound = bound
-        self.rb = rb
+        self.initial_step = initial_step
         self.tol = tol
 
-    def optimize(self, initial_pose, target_image):
+    def optimize(
+        self, initial_pose: np.ndarray, target_image: np.ndarray
+    ) -> Tuple[int, float, np.ndarray]:
         def objective(x, grad):
             rendered_flat = self.render.render(x)
             mi = self.mutual_info.info(target_image, rendered_flat)
@@ -34,7 +39,7 @@ class Optimizer:
         opt.set_lower_bounds(lower_bounds)
         opt.set_upper_bounds(upper_bounds)
 
-        opt.set_initial_step(self.rb)
+        opt.set_initial_step(self.initial_step)
         opt.set_ftol_rel(self.tol)
         opt.set_maxeval(self.max_iterations)
         opt.set_min_objective(objective)

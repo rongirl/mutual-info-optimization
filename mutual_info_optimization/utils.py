@@ -1,3 +1,5 @@
+import os
+
 import numpy as np
 from scipy.spatial.transform import Rotation
 
@@ -47,3 +49,14 @@ def write_tum_format(poses, output_file):
                 f"{pose['timestamp']} {pose['tx']} {pose['ty']} {pose['tz']} "
                 f"{pose['qx']} {pose['qy']} {pose['qz']} {pose['qw']}\n"
             )
+
+
+def setup_docker_mode(enable: bool = False):
+    if enable:
+        os.environ["PYOPENGL_PLATFORM"] = "osmesa"
+        os.environ["OPEN3D_USE_HEADLESS_RENDERING"] = "1"
+        os.environ["MESA_GL_VERSION_OVERRIDE"] = "3.3"
+    else:
+        os.environ.pop("PYOPENGL_PLATFORM", None)
+        os.environ.pop("OPEN3D_USE_HEADLESS_RENDERING", None)
+        os.environ.pop("MESA_GL_VERSION_OVERRIDE", None)

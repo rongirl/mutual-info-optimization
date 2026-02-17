@@ -1,7 +1,7 @@
 import numpy as np
 from numba import jit
 
-from intrinsics import Intrinsics
+from mutual_info_optimization.intrinsics import Intrinsics
 
 
 @jit(nopython=True, fastmath=False, cache=True)
