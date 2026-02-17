@@ -27,15 +27,15 @@ class Render:
             height=self.intrinsics.height,
             fx=self.intrinsics.fx,
             fy=self.intrinsics.fy,
-            cx=self.intrinsics.width / 2 - 0.5,
-            cy=self.intrinsics.height / 2 - 0.5,
+            cx=self.intrinsics.cx,
+            cy=self.intrinsics.cy,
         )
         cam_params = o3d.camera.PinholeCameraParameters()
         cam_params.intrinsic = intrinsic
         cam_params.extrinsic = extrinsic
 
         view_ctrl = self.vis.get_view_control()
-        view_ctrl.convert_from_pinhole_camera_parameters(cam_params)
+        view_ctrl.convert_from_pinhole_camera_parameters(cam_params, True)
         self.vis.poll_events()
         self.vis.update_renderer()
         image = self.vis.capture_screen_float_buffer(do_render=True)
