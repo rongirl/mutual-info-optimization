@@ -1,0 +1,16 @@
+# Camera intrinsics
+fx: 638.71476371
+fy: 638.58015181
+cx: 644.58278916
+cy: 369.71885375
+width: 1280
+height: 720
+
+# Input paths (inside container)
+image_path: "/data/0.png"
+mesh_path: "/data/simplify10.obj"
+pose_path: "/data/trajectory.log"
+
+# Output paths (inside container)
+render_path: "/result/render"
+optimized_pose_file: "/result/optimized_pose.txt"

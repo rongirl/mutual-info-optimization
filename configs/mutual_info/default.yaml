@@ -1,0 +1,12 @@
+# Optimization parameters
+max_iterations: 300     # Maximum number of iterations
+bound: 1.0              # Search bounds around initial pose
+initial_step: 0.05      # Initial optimization step
+tol: 1e-6               # Relative tolerance for convergence
+
+# Mutual information parameters
+nbins: 128              # Number of histogram bins
+bweight: 2              # First bin weight (2 = reduced by factor of 2)
+
+# Runtime settings
+in_container: True          # Run in Docker container
