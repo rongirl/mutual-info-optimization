@@ -5,9 +5,9 @@ A fast, Numba-accelerated implementation of mutual information-based 6-DoF camer
 This algorithm finds the optimal camera pose by maximizing mutual information between a real image and a rendered view of the 3D model.
 
 <div align="center">
-  <img src="./assets/before.png" alt="Initial render" width="35%">
-  <img src="./assets/original.png" alt="Real image" width="35%">
-  <img src="./assets/after.png" alt="Optimized render" width="35%">
+  <img src="./assets/before.png" alt="Initial render" width="33%">
+  <img src="./assets/original.png" alt="Real image" width="33%">
+  <img src="./assets/after.png" alt="Optimized render" width="33%">
   <br>
   <em>Render before optimization → Real image → Render after optimization</em>
 </div>
